@@ -122,7 +122,7 @@ node scripts/generate-gallery.mjs
 ## Local preview
 
 ```bash
-cd /Users/timofey/prjs/elecfire
+cd <your-repo-folder>
 python -m http.server 8000
 ```
 

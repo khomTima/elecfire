@@ -1,7 +1,10 @@
 import { promises as fs } from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const ROOT = '/Users/timofey/prjs/elecfire';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
 const IMAGES_DIR = path.join(ROOT, 'images');
 const OUTPUT = path.join(ROOT, 'data', 'gallery.json');
 const ASSET_BASE_URL = (process.env.ASSET_BASE_URL || '').trim().replace(/\/+$/, '');
