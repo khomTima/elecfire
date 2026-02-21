@@ -9,7 +9,23 @@ export class Lightbox {
     this.onChange = options.onChange || (() => {});
 
     this.touchStartX = 0;
+    this.touchStartY = 0;
     this.touchDeltaX = 0;
+    this.touchDeltaY = 0;
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this.isDragging = false;
+    this.dragStartX = 0;
+    this.dragStartY = 0;
+    this.dragBaseX = 0;
+    this.dragBaseY = 0;
+    this.lastTapTime = 0;
+    this.lastTapX = 0;
+    this.lastTapY = 0;
+    this.pointerStartX = 0;
+    this.pointerStartY = 0;
+    this.isPointerDown = false;
 
     this.build();
   }
@@ -38,6 +54,16 @@ export class Lightbox {
     document.body.appendChild(this.el);
 
     this.image = this.el.querySelector('.lightbox-image');
+    this.figure = this.el.querySelector('.lightbox-figure');
+    this.image.addEventListener('dblclick', () => {
+      if (!this.isOpen) return;
+      this.animateDoubleTapZoom();
+      this.wakeUi();
+    });
+    this.figure.addEventListener('pointerdown', (event) => this.onPointerDown(event));
+    window.addEventListener('pointermove', (event) => this.onPointerMove(event));
+    window.addEventListener('pointerup', (event) => this.onPointerUp(event));
+
     this.el.addEventListener('click', (event) => {
       const actionNode = event.target.closest('[data-action]');
       if (!actionNode) return;
@@ -51,6 +77,8 @@ export class Lightbox {
       'wheel',
       (event) => {
         event.preventDefault();
+        if (!this.isOpen) return;
+        this.zoomAtPoint(event.deltaY < 0 ? 1 : -1, event.clientX, event.clientY);
       },
       { passive: false }
     );
@@ -65,26 +93,116 @@ export class Lightbox {
       if (event.key === 'Escape') this.close();
       if (event.key === 'ArrowRight') this.next();
       if (event.key === 'ArrowLeft') this.prev();
+      if (event.key === '+' || event.key === '=') this.zoomIn();
+      if (event.key === '-' || event.key === '_') this.zoomOut();
+      if (event.key === '0') this.resetZoom();
       this.wakeUi();
     };
   }
 
   onTouchStart(event) {
     this.touchStartX = event.touches[0].clientX;
+    this.touchStartY = event.touches[0].clientY;
+    this._lastTouchY = this.touchStartY;
     this.touchDeltaX = 0;
+    this.touchDeltaY = 0;
     this.wakeUi();
   }
 
   onTouchMove(event) {
     const currentX = event.touches[0].clientX;
+    const currentY = event.touches[0].clientY;
+    this._lastTouchY = currentY;
     this.touchDeltaX = currentX - this.touchStartX;
+    this.touchDeltaY = currentY - this.touchStartY;
   }
 
   onTouchEnd() {
+    if (this.zoom > 1) {
+      this.touchDeltaX = 0;
+      this.touchDeltaY = 0;
+      return;
+    }
+
     const swipeThreshold = 44;
     if (this.touchDeltaX > swipeThreshold) this.prev();
     if (this.touchDeltaX < -swipeThreshold) this.next();
     this.touchDeltaX = 0;
+    this.touchDeltaY = 0;
+  }
+
+  onPointerDown(event) {
+    this.pointerStartX = event.clientX;
+    this.pointerStartY = event.clientY;
+    this.isPointerDown = true;
+
+    if (!this.isOpen || this.zoom <= 1) return;
+    this.dragStartX = event.clientX;
+    this.dragStartY = event.clientY;
+    this.dragBaseX = this.panX;
+    this.dragBaseY = this.panY;
+  }
+
+  onPointerMove(event) {
+    if (!this.isPointerDown || this.zoom <= 1) return;
+    const dx = event.clientX - this.dragStartX;
+    const dy = event.clientY - this.dragStartY;
+
+    if (!this.isDragging) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 3) return;
+      this.isDragging = true;
+      this.el.classList.add('is-panning');
+      this.image.style.cursor = 'grabbing';
+      this.figure.setPointerCapture(event.pointerId);
+    }
+
+    event.preventDefault();
+    this.panX = this.clampPan(this.dragBaseX + dx, this.zoom);
+    this.panY = this.clampPan(this.dragBaseY + dy, this.zoom);
+    this.applyTransform();
+  }
+
+  onPointerUp(event) {
+    this.isPointerDown = false;
+
+    if (this.isDragging) {
+      this.isDragging = false;
+      this.el.classList.remove('is-panning');
+      this.image.style.cursor = this.zoom > 1 ? 'grab' : 'default';
+      return;
+    }
+
+    if (!this.isOpen || !event) return;
+
+    if (event.pointerType === 'mouse' && event.detail === 2) {
+      this.animateDoubleTapZoom(event.clientX, event.clientY);
+      return;
+    }
+
+    if (event.pointerType !== 'touch') return;
+
+    const moveX = Math.abs(event.clientX - this.pointerStartX);
+    const moveY = Math.abs(event.clientY - this.pointerStartY);
+    const isTap = Math.max(moveX, moveY) < 16;
+    if (!isTap) return;
+
+    const now = Date.now();
+    const tappedX = event.clientX;
+    const tappedY = event.clientY;
+    const dt = now - this.lastTapTime;
+    const dx = Math.abs(tappedX - this.lastTapX);
+    const dy = Math.abs(tappedY - this.lastTapY);
+    const isDoubleTap = this.zoom > 1 ? dt < 450 : dt < 420 && dx < 48 && dy < 48;
+
+    if (isDoubleTap) {
+      this.animateDoubleTapZoom(tappedX, tappedY);
+      this.lastTapTime = 0;
+      return;
+    }
+
+    this.lastTapTime = now;
+    this.lastTapX = tappedX;
+    this.lastTapY = tappedY;
   }
 
   open(index = 0) {
@@ -100,6 +218,9 @@ export class Lightbox {
 
   close() {
     this.isOpen = false;
+    this.isDragging = false;
+    this.el.classList.remove('is-panning');
+    this.image.style.cursor = 'default';
     this.el.hidden = true;
     this.el.classList.remove('is-idle');
     document.body.classList.remove('lightbox-open');
@@ -114,6 +235,7 @@ export class Lightbox {
 
     this.image.src = photo.full;
     this.image.alt = photo.alt || photo.title || this.series.title;
+    this.resetZoom();
 
     this.onChange(this.index);
     this.preloadNearby();
@@ -142,6 +264,99 @@ export class Lightbox {
       const img = new Image();
       img.src = photo.full;
     });
+  }
+
+  setZoom(value) {
+    const clamped = Math.max(1, Math.min(value, 8));
+    this.zoom = clamped;
+    if (clamped <= 1) {
+      this.panX = 0;
+      this.panY = 0;
+    } else {
+      this.panX = this.clampPan(this.panX, clamped);
+      this.panY = this.clampPan(this.panY, clamped);
+    }
+    this.applyTransform();
+    this.image.style.cursor = clamped > 1 ? 'grab' : 'default';
+  }
+
+  zoomIn() {
+    this.setZoom(this.zoom + 0.4);
+    this.wakeUi();
+  }
+
+  zoomOut() {
+    this.setZoom(this.zoom - 0.4);
+    this.wakeUi();
+  }
+
+  zoomAtPoint(direction, clientX, clientY) {
+    const beforeZoom = this.zoom;
+    const nextZoom = Math.max(1, Math.min(beforeZoom + direction * 0.25, 8));
+    if (nextZoom === beforeZoom) return;
+
+    const rect = this.image.getBoundingClientRect();
+    const pointX = clientX - rect.left - rect.width / 2;
+    const pointY = clientY - rect.top - rect.height / 2;
+
+    const scaleRatio = nextZoom / beforeZoom;
+    this.panX = this.clampPan((this.panX - pointX) * scaleRatio + pointX, nextZoom);
+    this.panY = this.clampPan((this.panY - pointY) * scaleRatio + pointY, nextZoom);
+    this.zoom = nextZoom;
+    this.applyTransform();
+    this.image.style.cursor = nextZoom > 1 ? 'grab' : 'default';
+    this.wakeUi();
+  }
+
+  setZoomAtPoint(nextZoom, clientX, clientY) {
+    const beforeZoom = this.zoom;
+    const clampedNext = Math.max(1, Math.min(nextZoom, 8));
+    if (clampedNext === beforeZoom) return;
+
+    const rect = this.image.getBoundingClientRect();
+    const pointX = clientX - rect.left - rect.width / 2;
+    const pointY = clientY - rect.top - rect.height / 2;
+    const scaleRatio = clampedNext / beforeZoom;
+
+    this.panX = this.clampPan((this.panX - pointX) * scaleRatio + pointX, clampedNext);
+    this.panY = this.clampPan((this.panY - pointY) * scaleRatio + pointY, clampedNext);
+    this.zoom = clampedNext;
+    this.applyTransform();
+    this.image.style.cursor = clampedNext > 1 ? 'grab' : 'default';
+    this.wakeUi();
+  }
+
+  clampPan(value, zoom) {
+    const rect = this.figure.getBoundingClientRect();
+    const maxPan = Math.max(0, ((zoom - 1) * Math.min(rect.width, rect.height)) / 2);
+    return Math.max(-maxPan, Math.min(maxPan, value));
+  }
+
+  resetZoom() {
+    this.setZoom(1);
+  }
+
+  animateDoubleTapZoom(clientX = null, clientY = null) {
+    this.image.classList.add('zoom-anim');
+    window.setTimeout(() => this.image.classList.remove('zoom-anim'), 190);
+
+    if (this.zoom > 1) {
+      this.resetZoom();
+      return;
+    }
+
+    if (typeof clientX === 'number' && typeof clientY === 'number') {
+      this.setZoomAtPoint(2, clientX, clientY);
+      return;
+    }
+
+    this.setZoom(2);
+  }
+
+  applyTransform() {
+    this.image.style.setProperty('--zoom', String(this.zoom));
+    this.image.style.setProperty('--pan-x', `${this.panX}px`);
+    this.image.style.setProperty('--pan-y', `${this.panY}px`);
   }
 
   wakeUi() {
