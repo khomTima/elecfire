@@ -87,7 +87,7 @@ export class Lightbox {
     );
 
     this.el.addEventListener('mousemove', () => this.wakeUi());
-    this.el.addEventListener('touchstart', (event) => this.onTouchStart(event), { passive: true });
+    this.el.addEventListener('touchstart', (event) => this.onTouchStart(event), { passive: false });
     this.el.addEventListener('touchmove', (event) => this.onTouchMove(event), { passive: false });
     this.el.addEventListener('touchend', (event) => this.onTouchEnd(event));
 
@@ -105,6 +105,7 @@ export class Lightbox {
 
   onTouchStart(event) {
     if (event.touches.length >= 2) {
+      event.preventDefault();
       this.isPinching = true;
       this.pinchStartDistance = this.getTouchDistance(event.touches[0], event.touches[1]);
       this.pinchStartZoom = this.zoom;
@@ -165,6 +166,30 @@ export class Lightbox {
       return;
     }
 
+    const now = Date.now();
+    const isTap = Math.max(Math.abs(this.touchDeltaX), Math.abs(this.touchDeltaY)) < 16;
+    const tappedX = this.touchStartX;
+    const tappedY = this._lastTouchY || this.touchStartY || 0;
+
+    if (isTap) {
+      const dt = now - this.lastTapTime;
+      const dx = Math.abs(tappedX - this.lastTapX);
+      const dy = Math.abs(tappedY - this.lastTapY);
+      const isDoubleTap = this.zoom > 1 ? dt < 450 : dt < 420 && dx < 48 && dy < 48;
+
+      if (isDoubleTap) {
+        this.animateDoubleTapZoom(tappedX, tappedY);
+        this.lastTapTime = 0;
+        this.touchDeltaX = 0;
+        this.touchDeltaY = 0;
+        return;
+      }
+
+      this.lastTapTime = now;
+      this.lastTapX = tappedX;
+      this.lastTapY = tappedY;
+    }
+
     if (this.zoom > 1) {
       this.touchDeltaX = 0;
       this.touchDeltaY = 0;
@@ -179,6 +204,8 @@ export class Lightbox {
   }
 
   onPointerDown(event) {
+    if (event.pointerType === 'touch') return;
+
     this.pointerStartX = event.clientX;
     this.pointerStartY = event.clientY;
     this.isPointerDown = true;
@@ -191,6 +218,7 @@ export class Lightbox {
   }
 
   onPointerMove(event) {
+    if (event.pointerType === 'touch') return;
     if (!this.isPointerDown || this.zoom <= 1) return;
     const dx = event.clientX - this.dragStartX;
     const dy = event.clientY - this.dragStartY;
@@ -210,6 +238,7 @@ export class Lightbox {
   }
 
   onPointerUp(event) {
+    if (event && event.pointerType === 'touch') return;
     this.isPointerDown = false;
 
     if (this.isDragging) {

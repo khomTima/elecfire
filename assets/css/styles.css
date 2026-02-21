@@ -7,18 +7,6 @@
   --ui-bg: rgba(255, 255, 255, 0.98);
   --overlay: rgba(0, 0, 0, 0.3);
   --muted-border: #000;
-  --theme-bg: #fff;
-  --theme-fg: #000;
-}
-
-:root[data-theme='dark'] {
-  --text: #eceff3;
-  --bg: #0f1115;
-  --ui-bg: rgba(15, 17, 21, 0.98);
-  --overlay: rgba(0, 0, 0, 0.35);
-  --muted-border: #d8dee9;
-  --theme-bg: #0f1115;
-  --theme-fg: #eceff3;
 }
 
 * {
@@ -428,6 +416,7 @@ button {
   height: 100%;
   display: grid;
   place-items: center;
+  touch-action: none;
 }
 
 .lightbox-image {
@@ -460,29 +449,6 @@ button {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease;
-}
-
-.theme-corner {
-  position: fixed;
-  top: 0.9rem;
-  right: 0.9rem;
-  z-index: 1200;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 1px solid var(--muted-border);
-  border-radius: 999px;
-  background: var(--theme-bg);
-  color: var(--theme-fg);
-  font-family: 'Manrope', sans-serif;
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.theme-corner:hover,
-.theme-corner:focus-visible {
-  opacity: 0.85;
 }
 
 @media (max-width: 768px) {
