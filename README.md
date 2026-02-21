@@ -50,7 +50,8 @@ No manual per-photo JSON editing needed.
     ├── the-lakes/
     │   └── full/
     └── favorites/
-        └── full/
+        ├── full/
+        └── titles.json (optional)
 ```
 
 ## Add photos (no thumbnails)
@@ -67,6 +68,28 @@ node scripts/generate-gallery.mjs
 ```
 
 That command scans all `images/<series>/full` folders and updates `data/gallery.json`.
+
+## Optional custom titles
+
+By default, image titles are not shown.
+
+If you want to show a title for specific images, create `titles.json` inside a series folder:
+
+Example: `images/favorites/titles.json`
+
+```json
+{
+  "_cover": "IMG_1203.jpg",
+  "IMG_1203.jpg": "Morning at the Pier",
+  "IMG_1210.jpg": {
+    "title": "Blue Hour",
+    "alt": "Lake shoreline at blue hour"
+  }
+}
+```
+
+Only images listed with `title` will display title on hover.
+`_cover` sets which image is used as the collection preview on Home.
 
 ## Add a new collection
 

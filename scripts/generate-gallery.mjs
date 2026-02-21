@@ -21,13 +21,12 @@ function humanizeSlug(slug) {
     .join(' ');
 }
 
-function titleFromFilename(filename) {
+function baseLabelFromFilename(filename) {
   const base = filename.replace(path.extname(filename), '');
   return base
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/\b\w/g, (m) => m.toUpperCase());
+    .trim();
 }
 
 async function getDirectories(dir) {
@@ -50,23 +49,65 @@ async function getImages(fullDir) {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 }
 
+async function loadTitlesMap(slug) {
+  const titlesPath = path.join(IMAGES_DIR, slug, 'titles.json');
+  try {
+    const raw = await fs.readFile(titlesPath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function normalizeMeta(meta) {
+  if (typeof meta === 'string') {
+    return { title: meta.trim() };
+  }
+
+  if (meta && typeof meta === 'object') {
+    return {
+      title: typeof meta.title === 'string' ? meta.title.trim() : '',
+      alt: typeof meta.alt === 'string' ? meta.alt.trim() : ''
+    };
+  }
+
+  return { title: '', alt: '' };
+}
+
+function pickCoverPath(slug, coverFile, images) {
+  if (!coverFile || typeof coverFile !== 'string') return '';
+  if (!images.includes(coverFile)) return '';
+  return `images/${slug}/full/${coverFile}`;
+}
+
 async function buildSeries(slug) {
   const fullDir = path.join(IMAGES_DIR, slug, 'full');
   const images = await getImages(fullDir);
+  const titlesMap = await loadTitlesMap(slug);
+  const cover = pickCoverPath(slug, titlesMap._cover, images);
 
   const photos = images.map((name) => {
     const filePath = `images/${slug}/full/${name}`;
-    const title = titleFromFilename(name);
-    return {
-      title,
+    const meta = normalizeMeta(titlesMap[name]);
+    const fallbackAlt = baseLabelFromFilename(name);
+
+    const payload = {
       full: filePath,
-      alt: title
+      alt: meta.alt || fallbackAlt
     };
+
+    if (meta.title) {
+      payload.title = meta.title;
+    }
+
+    return payload;
   });
 
   return {
     slug,
     title: TITLE_OVERRIDES[slug] || humanizeSlug(slug),
+    cover,
     photos
   };
 }

@@ -56,6 +56,9 @@ function renderSeries(series) {
 
   const fragment = document.createDocumentFragment();
   seriesWithResolvedPaths.photos.forEach((photo, index) => {
+    const displayTitle = (photo.title || '').trim();
+    const titleNode = displayTitle ? `<span class="portfolio-card__title">${displayTitle}</span>` : '';
+
     const button = document.createElement('button');
     button.className = 'portfolio-card';
     button.type = 'button';
@@ -67,7 +70,7 @@ function renderSeries(series) {
           loading="lazy"
         />
         <span class="portfolio-card__overlay" aria-hidden="true"></span>
-        <span class="portfolio-card__title">${photo.title || ''}</span>
+        ${titleNode}
       </figure>
     `;
 

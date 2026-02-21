@@ -9,3 +9,16 @@ script = ""
 name = "Run"
 icon = "run"
 command = "python3 -m http.server 8000"
+
+[[actions]]
+name = "Build"
+icon = "tool"
+command = "node scripts/generate-gallery.mjs"
+
+[[actions]]
+name = "Build & Run"
+icon = "tool"
+command = '''
+node scripts/generate-gallery.mjs
+python3 -m http.server 8000
+'''

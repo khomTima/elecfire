@@ -22,6 +22,9 @@ function createLightboxMap(seriesList) {
 
 function buildTileInner(photo, title) {
   const src = photo.full || photo.src || '';
+  const displayTitle = (title || photo.title || '').trim();
+  const titleNode = displayTitle ? `<span class="portfolio-card__title">${displayTitle}</span>` : '';
+
   return `
     <figure class="portfolio-card__figure">
       <img
@@ -30,7 +33,7 @@ function buildTileInner(photo, title) {
         loading="lazy"
       />
       <span class="portfolio-card__overlay" aria-hidden="true"></span>
-      <span class="portfolio-card__title">${title || photo.title || ''}</span>
+      ${titleNode}
     </figure>
   `;
 }
@@ -60,7 +63,9 @@ function createPhotoTile(series, photoIndex, title, lightboxes) {
 }
 
 function createSeriesTile(series, title) {
-  const photo = (series.photos || [])[0];
+  const coverPath = (series.cover || '').trim();
+  const coverPhoto = coverPath ? { full: coverPath, alt: series.title } : null;
+  const photo = coverPhoto || (series.photos || [])[0];
 
   const link = document.createElement('a');
   link.className = 'portfolio-card';
