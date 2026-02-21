@@ -1,0 +1,12 @@
+.wrangler/
+images/**/*.jpg
+images/**/*.jpeg
+images/**/*.png
+images/**/*.webp
+images/**/*.avif
+images/**/*.gif
+images/**/*.heic
+images/**/*.heif
+images/**/*.tif
+images/**/*.tiff
+.wrangler/cache/cf.json

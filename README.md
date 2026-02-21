@@ -58,7 +58,7 @@ No manual per-photo JSON editing needed.
 
 ## Add photos (no thumbnails)
 
-1. Put images into:
+1. Put images into local source folders:
 - `images/february-2026/full/`
 - `images/the-lakes/full/`
 - `images/favorites/full/`
@@ -70,6 +70,13 @@ node scripts/generate-gallery.mjs
 ```
 
 That command scans all `images/<series>/full` folders and updates `data/gallery.json`.
+
+If you host images in Cloudflare R2, do not use the public `r2.dev` URL directly in the repo.
+Use same-domain proxy paths instead:
+
+```bash
+ASSET_BASE_URL="/media" node scripts/generate-gallery.mjs
+```
 
 ## Optional custom titles
 
@@ -139,12 +146,41 @@ Custom domain is optional.
 
 After changing photos:
 
-1. Add/remove images in `images/<series>/full/`
-2. Regenerate JSON:
+1. Add/remove images in local `images/<series>/full/`
+2. Upload images to R2:
 
 ```bash
-node scripts/generate-gallery.mjs
+scripts/sync-images-to-r2.sh <bucket-name> images images
 ```
 
-3. Commit and push to your repo
-4. Cloudflare Pages auto-deploys the new version
+3. Regenerate JSON with same-domain media base:
+
+```bash
+ASSET_BASE_URL="/media" node scripts/generate-gallery.mjs
+```
+
+4. Commit and push to your repo (code + `data/gallery.json`, no image binaries)
+5. Cloudflare Pages auto-deploys the new version
+
+## Cloudflare R2 setup (one-time)
+
+1. Create an R2 bucket in Cloudflare Dashboard.
+2. Install and login Wrangler:
+
+```bash
+npm i -g wrangler
+wrangler login
+```
+
+3. First upload:
+
+```bash
+scripts/sync-images-to-r2.sh <bucket-name> images images
+ASSET_BASE_URL="/media" node scripts/generate-gallery.mjs
+```
+
+4. In Cloudflare Pages project settings, add an R2 binding:
+- Variable name: `IMAGES`
+- Bucket: your bucket (example: `images`)
+
+Now the browser loads files from your site domain via `/media/...`, not from `r2.dev`.

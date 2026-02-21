@@ -4,6 +4,7 @@ import path from 'path';
 const ROOT = '/Users/timofey/prjs/elecfire';
 const IMAGES_DIR = path.join(ROOT, 'images');
 const OUTPUT = path.join(ROOT, 'data', 'gallery.json');
+const ASSET_BASE_URL = (process.env.ASSET_BASE_URL || '').trim().replace(/\/+$/, '');
 
 const TITLE_OVERRIDES = {
   'february-2026': 'February 2026',
@@ -78,7 +79,13 @@ function normalizeMeta(meta) {
 function pickCoverPath(slug, coverFile, images) {
   if (!coverFile || typeof coverFile !== 'string') return '';
   if (!images.includes(coverFile)) return '';
-  return `images/${slug}/full/${coverFile}`;
+  return toAssetUrl(`images/${slug}/full/${coverFile}`);
+}
+
+function toAssetUrl(relativePath) {
+  const normalized = relativePath.replace(/^\.?\//, '');
+  if (!ASSET_BASE_URL) return normalized;
+  return `${ASSET_BASE_URL}/${normalized}`;
 }
 
 async function buildSeries(slug) {
@@ -88,7 +95,7 @@ async function buildSeries(slug) {
   const cover = pickCoverPath(slug, titlesMap._cover, images);
 
   const photos = images.map((name) => {
-    const filePath = `images/${slug}/full/${name}`;
+    const filePath = toAssetUrl(`images/${slug}/full/${name}`);
     const meta = normalizeMeta(titlesMap[name]);
     const fallbackAlt = baseLabelFromFilename(name);
 
