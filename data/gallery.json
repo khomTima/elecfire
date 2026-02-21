@@ -1,0 +1,124 @@
+{
+  "site": {
+    "title": "Elecfire Gallery",
+    "description": "Minimal photography portfolio"
+  },
+  "series": [
+    {
+      "slug": "city-light",
+      "title": "City Light",
+      "description": "Вечерний город, отражения в витринах и медленный ритм после дождя.",
+      "note": "Шум приглушается, когда смотришь на свет в мокром асфальте.",
+      "location": "Saint Petersburg",
+      "date": "2025",
+      "cover": "images/city-light/thumbs/01.svg",
+      "tags": ["city", "light", "night"],
+      "photos": [
+        {
+          "title": "Crosswalk Glow",
+          "thumb": "images/city-light/thumbs/01.svg",
+          "full": "images/city-light/full/01.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Ночной перекресток в мягком свете"
+        },
+        {
+          "title": "Bus Stop Reflection",
+          "thumb": "images/city-light/thumbs/02.svg",
+          "full": "images/city-light/full/02.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Отражения огней на стекле остановки"
+        },
+        {
+          "title": "Late Window",
+          "thumb": "images/city-light/thumbs/03.svg",
+          "full": "images/city-light/full/03.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Одинокое светлое окно в сумерках"
+        },
+        {
+          "title": "Neon Quiet",
+          "thumb": "images/city-light/thumbs/04.svg",
+          "full": "images/city-light/full/04.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Нейтральная неоновая вывеска ночью"
+        }
+      ]
+    },
+    {
+      "slug": "rainy-travel",
+      "title": "Rainy Travel",
+      "description": "Кадры из дорог и небольших городов в дождливую погоду.",
+      "note": "Путешествие без спешки, когда погода задает темп.",
+      "location": "Europe",
+      "date": "2024",
+      "cover": "images/rainy-travel/thumbs/01.svg",
+      "tags": ["travel", "rain", "city"],
+      "photos": [
+        {
+          "title": "Station Rain",
+          "thumb": "images/rainy-travel/thumbs/01.svg",
+          "full": "images/rainy-travel/full/01.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Платформа под дождем"
+        },
+        {
+          "title": "Roadside Motel",
+          "thumb": "images/rainy-travel/thumbs/02.svg",
+          "full": "images/rainy-travel/full/02.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Придорожный мотель в пасмурный день"
+        },
+        {
+          "title": "Window Drops",
+          "thumb": "images/rainy-travel/thumbs/03.svg",
+          "full": "images/rainy-travel/full/03.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Капли дождя на окне поезда"
+        }
+      ]
+    },
+    {
+      "slug": "quiet-atmosphere",
+      "title": "Quiet Atmosphere",
+      "description": "Воздух, туман и приглушенные оттенки без явного сюжета.",
+      "note": "Серия про состояние, а не про место.",
+      "location": "Various",
+      "date": "2023-2025",
+      "cover": "images/quiet-atmosphere/thumbs/01.svg",
+      "tags": ["atmosphere", "light", "night"],
+      "photos": [
+        {
+          "title": "Soft Horizon",
+          "thumb": "images/quiet-atmosphere/thumbs/01.svg",
+          "full": "images/quiet-atmosphere/full/01.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Мягкий горизонт в дымке"
+        },
+        {
+          "title": "Fog Wall",
+          "thumb": "images/quiet-atmosphere/thumbs/02.svg",
+          "full": "images/quiet-atmosphere/full/02.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Туман и ровная стена света"
+        },
+        {
+          "title": "Calm Street",
+          "thumb": "images/quiet-atmosphere/thumbs/03.svg",
+          "full": "images/quiet-atmosphere/full/03.svg",
+          "width": 2200,
+          "height": 1400,
+          "alt": "Пустая улица ранним утром"
+        }
+      ]
+    }
+  ]
+}

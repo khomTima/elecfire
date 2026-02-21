@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Минималистичная фотогалерея: серии, свет, город, путешествия, атмосфера." />
+    <title>Elecfire Gallery</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        var theme = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body data-page="home">
+    <header class="site-header container">
+      <a class="brand" href="index.html">ELECFIRE</a>
+      <nav class="nav">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="about.html">About</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">
+        Theme
+      </button>
+    </header>
+
+    <main>
+      <section class="hero container">
+        <p class="hero-kicker">quiet portfolio</p>
+        <h1>Фотографии для неспешного просмотра</h1>
+        <p class="hero-text">
+          Минимальная среда без отвлекающих элементов: только серии, свет, ритм улиц и путешествий.
+        </p>
+      </section>
+
+      <section class="container controls" aria-label="Фильтры серий">
+        <label class="search-field">
+          <span class="visually-hidden">Поиск по названию серии</span>
+          <input id="series-search" type="search" placeholder="Поиск серии" autocomplete="off" />
+        </label>
+        <div id="tag-filters" class="tag-filters" role="group" aria-label="Фильтр по тегам"></div>
+      </section>
+
+      <section class="container series-section" aria-live="polite">
+        <div id="series-grid" class="series-grid"></div>
+        <p id="series-empty" class="empty-state" hidden>Ничего не найдено. Попробуйте другой тег или запрос.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <small>© <span id="year"></span> Elecfire. Без аналитики и социальных виджетов.</small>
+    </footer>
+
+    <script type="module" src="assets/js/home.js"></script>
+  </body>
+</html>

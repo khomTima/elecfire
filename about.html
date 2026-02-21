@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="О проекте минималистичной фотогалереи." />
+    <title>About | Elecfire Gallery</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        var theme = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body data-page="about">
+    <header class="site-header container">
+      <a class="brand" href="index.html">ELECFIRE</a>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="about.html" aria-current="page">About</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">
+        Theme
+      </button>
+    </header>
+
+    <main class="container prose">
+      <h1>О проекте</h1>
+      <p>
+        Это личная фотогалерея о городе, свете, поездках и тихих состояниях. Проект сделан как статический сайт
+        без трекеров и внешнего бэкенда: только фотографии и пространство вокруг них.
+      </p>
+      <p>
+        Все серии и кадры описываются в одном источнике данных, а страницы подгружают контент автоматически.
+      </p>
+    </main>
+
+    <footer class="site-footer container">
+      <small>© <span id="year"></span> Elecfire.</small>
+    </footer>
+
+    <script type="module" src="assets/js/about.js"></script>
+  </body>
+</html>
