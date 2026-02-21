@@ -71,11 +71,10 @@ node scripts/generate-gallery.mjs
 
 That command scans all `images/<series>/full` folders and updates `data/gallery.json`.
 
-If you host images in Cloudflare R2, do not use the public `r2.dev` URL directly in the repo.
-Use same-domain proxy paths instead:
+If you host images in Cloudflare R2, generate absolute image URLs with your media domain:
 
 ```bash
-ASSET_BASE_URL="/media" node scripts/generate-gallery.mjs
+ASSET_BASE_URL="https://media.example.com" node scripts/generate-gallery.mjs
 ```
 
 ## Optional custom titles
@@ -153,10 +152,10 @@ After changing photos:
 scripts/sync-images-to-r2.sh <bucket-name> images images
 ```
 
-3. Regenerate JSON with same-domain media base:
+3. Regenerate JSON with your media base URL:
 
 ```bash
-ASSET_BASE_URL="/media" node scripts/generate-gallery.mjs
+ASSET_BASE_URL="https://media.example.com" node scripts/generate-gallery.mjs
 ```
 
 4. Commit and push to your repo (code + `data/gallery.json`, no image binaries)
@@ -176,11 +175,8 @@ wrangler login
 
 ```bash
 scripts/sync-images-to-r2.sh <bucket-name> images images
-ASSET_BASE_URL="/media" node scripts/generate-gallery.mjs
+ASSET_BASE_URL="https://media.example.com" node scripts/generate-gallery.mjs
 ```
 
-4. In Cloudflare Pages project settings, add an R2 binding:
-- Variable name: `IMAGES`
-- Bucket: your bucket (example: `images`)
-
-Now the browser loads files from your site domain via `/media/...`, not from `r2.dev`.
+4. Use a custom domain for the bucket if possible (recommended), then use that domain in `ASSET_BASE_URL`.
+This avoids exposing `r2.dev` endpoint details and avoids Pages Functions request limits for image traffic.
