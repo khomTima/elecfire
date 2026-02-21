@@ -1,10 +1,10 @@
 # Elecfire Photo Gallery
 
-Static portfolio for GitHub Pages (no backend, no build step).
+Static portfolio for Cloudflare Pages (no backend, no build step).
 
 ## Important
 
-Because GitHub Pages is static, the browser cannot list directory contents by itself.
+Because this is a static site, the browser cannot list directory contents by itself.
 
 So this repo uses a tiny local generator:
 - you only upload files into folders
@@ -25,7 +25,9 @@ No manual per-photo JSON editing needed.
 /
 ├── index.html
 ├── about.html
-├── .nojekyll
+├── _headers
+├── _redirects
+├── .nojekyll (optional legacy file, safe to keep)
 ├── data/
 │   └── gallery.json
 ├── scripts/
@@ -119,9 +121,30 @@ python -m http.server 8000
 
 Open: [http://localhost:8000](http://localhost:8000)
 
-## GitHub Pages
+## Deploy to Cloudflare Pages
 
-1. Push repo to GitHub.
-2. Open `Settings` -> `Pages`.
-3. Choose `Deploy from a branch`.
-4. Select your branch and `/ (root)`.
+1. Push this repo to GitHub (or GitLab).
+2. Open Cloudflare Dashboard -> `Workers & Pages` -> `Create` -> `Pages` -> `Connect to Git`.
+3. Select your repository.
+4. Build settings:
+- Framework preset: `None`
+- Build command: *(leave empty)*
+- Build output directory: `/` (root)
+5. Click `Save and Deploy`.
+
+Cloudflare will publish your site to a free `*.pages.dev` URL.  
+Custom domain is optional.
+
+## Deploy updates
+
+After changing photos:
+
+1. Add/remove images in `images/<series>/full/`
+2. Regenerate JSON:
+
+```bash
+node scripts/generate-gallery.mjs
+```
+
+3. Commit and push to your repo
+4. Cloudflare Pages auto-deploys the new version
