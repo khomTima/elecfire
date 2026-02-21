@@ -1,40 +1,67 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>City Light | Elecfire Gallery</title>
+    <title>City Light - Elecfire</title>
     <link rel="stylesheet" href="../assets/css/styles.css" />
-    <script>
-      (function () {
-        var saved = localStorage.getItem('theme');
-        var theme = saved || 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
   </head>
   <body data-page="series" data-series-slug="city-light">
-    <header class="site-header container">
-      <a class="brand" href="../index.html">ELECFIRE</a>
-      <nav class="nav">
-        <a href="../index.html">Home</a>
-        <a href="../about.html">About</a>
-      </nav>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">
-        Theme
-      </button>
-    </header>
+    <div class="site">
+      <header class="header">
+        <div class="container header__row">
+          <a class="header__brand" href="../index.html">Elecfire</a>
 
-    <main class="container series-page">
-      <div class="series-head">
-        <p class="series-kicker">series</p>
-        <h1 id="series-title">Загрузка...</h1>
-        <p id="series-meta" class="series-meta"></p>
-        <p id="series-note" class="series-note"></p>
-      </div>
-      <section id="thumb-grid" class="thumb-grid" aria-live="polite"></section>
-      <p id="series-missing" class="empty-state" hidden>Серия не найдена в данных.</p>
-    </main>
+          <nav class="header__nav header__nav--desktop" aria-label="Main">
+            <a class="header__link is-active" href="../index.html">Portfolio</a>
+            <a class="header__link" href="../about.html">About</a>
+          </nav>
+
+          <button
+            class="header__mobile-button mobile-toggle"
+            type="button"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </header>
+
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile menu" hidden>
+        <div class="mobile-menu__panel">
+          <button class="mobile-menu__close" type="button" aria-label="Close menu">&#10005;</button>
+          <a class="mobile-menu__link is-active" href="../index.html">Portfolio</a>
+          <a class="mobile-menu__link" href="../about.html">About</a>
+        </div>
+      </nav>
+
+      <main class="site-content">
+        <div class="container">
+          <section id="thumb-grid" class="portfolio-grid" aria-live="polite"></section>
+          <p id="series-missing" class="empty-state" hidden>Series not found.</p>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <a
+          class="social-link"
+          href="https://www.instagram.com/elecfire"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm10 2H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm-5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5Zm5.25-3.25a1.25 1.25 0 1 1-1.25 1.25 1.25 1.25 0 0 1 1.25-1.25Z"
+            />
+          </svg>
+        </a>
+      </footer>
+    </div>
 
     <script type="module" src="../assets/js/series.js"></script>
   </body>

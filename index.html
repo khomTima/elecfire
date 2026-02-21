@@ -1,57 +1,67 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Минималистичная фотогалерея: серии, свет, город, путешествия, атмосфера." />
-    <title>Elecfire Gallery</title>
+    <meta name="description" content="Photo portfolio" />
+    <title>Portfolio - Elecfire</title>
     <link rel="stylesheet" href="assets/css/styles.css" />
-    <script>
-      (function () {
-        var saved = localStorage.getItem('theme');
-        var theme = saved || 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
   </head>
   <body data-page="home">
-    <header class="site-header container">
-      <a class="brand" href="index.html">ELECFIRE</a>
-      <nav class="nav">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="about.html">About</a>
+    <div class="site">
+      <header class="header">
+        <div class="container header__row">
+          <a class="header__brand" href="index.html">Elecfire</a>
+
+          <nav class="header__nav header__nav--desktop" aria-label="Main">
+            <a class="header__link is-active" href="index.html">Portfolio</a>
+            <a class="header__link" href="about.html">About</a>
+          </nav>
+
+          <button
+            class="header__mobile-button mobile-toggle"
+            type="button"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </header>
+
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile menu" hidden>
+        <div class="mobile-menu__panel">
+          <button class="mobile-menu__close" type="button" aria-label="Close menu">&#10005;</button>
+          <a class="mobile-menu__link is-active" href="index.html">Portfolio</a>
+          <a class="mobile-menu__link" href="about.html">About</a>
+        </div>
       </nav>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">
-        Theme
-      </button>
-    </header>
 
-    <main>
-      <section class="hero container">
-        <p class="hero-kicker">quiet portfolio</p>
-        <h1>Фотографии для неспешного просмотра</h1>
-        <p class="hero-text">
-          Минимальная среда без отвлекающих элементов: только серии, свет, ритм улиц и путешествий.
-        </p>
-      </section>
+      <main class="site-content">
+        <div class="container">
+          <section id="home-grid" class="portfolio-grid" aria-live="polite"></section>
+        </div>
+      </main>
 
-      <section class="container controls" aria-label="Фильтры серий">
-        <label class="search-field">
-          <span class="visually-hidden">Поиск по названию серии</span>
-          <input id="series-search" type="search" placeholder="Поиск серии" autocomplete="off" />
-        </label>
-        <div id="tag-filters" class="tag-filters" role="group" aria-label="Фильтр по тегам"></div>
-      </section>
-
-      <section class="container series-section" aria-live="polite">
-        <div id="series-grid" class="series-grid"></div>
-        <p id="series-empty" class="empty-state" hidden>Ничего не найдено. Попробуйте другой тег или запрос.</p>
-      </section>
-    </main>
-
-    <footer class="site-footer container">
-      <small>© <span id="year"></span> Elecfire. Без аналитики и социальных виджетов.</small>
-    </footer>
+      <footer class="site-footer">
+        <a
+          class="social-link"
+          href="https://www.instagram.com/elecfire"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm10 2H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm-5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5Zm5.25-3.25a1.25 1.25 0 1 1-1.25 1.25 1.25 1.25 0 0 1 1.25-1.25Z"
+            />
+          </svg>
+        </a>
+      </footer>
+    </div>
 
     <script type="module" src="assets/js/home.js"></script>
   </body>

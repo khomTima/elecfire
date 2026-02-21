@@ -1,12 +1,9 @@
 import { loadGalleryData } from './gallery-api.js';
-import { setupThemeToggle } from './theme.js';
+import { setupHeader } from './header.js';
 import { Lightbox } from './lightbox.js';
 
-setupThemeToggle();
+setupHeader();
 
-const titleNode = document.getElementById('series-title');
-const metaNode = document.getElementById('series-meta');
-const noteNode = document.getElementById('series-note');
 const gridNode = document.getElementById('thumb-grid');
 const missingNode = document.getElementById('series-missing');
 
@@ -38,12 +35,6 @@ function clearPhotoHash() {
 }
 
 function renderSeries(series) {
-  titleNode.textContent = series.title;
-
-  const metaParts = [series.location, series.date].filter(Boolean);
-  metaNode.textContent = metaParts.join(' · ');
-  noteNode.textContent = series.note || series.description || '';
-
   const seriesWithResolvedPaths = {
     ...series,
     photos: (series.photos || []).map((photo) => ({
@@ -61,20 +52,20 @@ function renderSeries(series) {
   const fragment = document.createDocumentFragment();
   seriesWithResolvedPaths.photos.forEach((photo, index) => {
     const button = document.createElement('button');
-    button.className = 'thumb-item';
+    button.className = 'portfolio-card';
     button.type = 'button';
-    button.setAttribute('aria-label', `Открыть фото ${index + 1}`);
-
     button.innerHTML = `
-      <img
-        src="${photo.thumb}"
-        srcset="${photo.thumb} 900w, ${photo.full} 2200w"
-        sizes="(max-width: 820px) 100vw, 50vw"
-        alt="${photo.alt || photo.title || ''}"
-        width="${photo.width || 2200}"
-        height="${photo.height || 1400}"
-        loading="lazy"
-      />
+      <figure class="portfolio-card__figure">
+        <img
+          src="${photo.thumb}"
+          srcset="${photo.thumb} 900w, ${photo.full} 2200w"
+          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          alt="${photo.alt || photo.title || ''}"
+          loading="lazy"
+        />
+        <span class="portfolio-card__overlay" aria-hidden="true"></span>
+        <span class="portfolio-card__title">${photo.title || ''}</span>
+      </figure>
     `;
 
     button.addEventListener('click', () => lightbox.open(index));
@@ -104,7 +95,7 @@ async function init() {
   } catch (error) {
     console.error(error);
     missingNode.hidden = false;
-    missingNode.textContent = 'Ошибка загрузки данных.';
+    missingNode.textContent = 'Failed to load gallery data.';
   }
 }
 

@@ -3,12 +3,20 @@
     "title": "Elecfire Gallery",
     "description": "Minimal photography portfolio"
   },
+  "homeGrid": [
+    { "type": "photo", "series": "city-light", "photo": 0, "title": "Crosswalk Glow" },
+    { "type": "series", "series": "city-light", "title": "City Light" },
+    { "type": "photo", "series": "rainy-travel", "photo": 1, "title": "Roadside Motel" },
+    { "type": "series", "series": "rainy-travel", "title": "Rainy Travel" },
+    { "type": "photo", "series": "quiet-atmosphere", "photo": 2, "title": "Calm Street" },
+    { "type": "series", "series": "quiet-atmosphere", "title": "Quiet Atmosphere" }
+  ],
   "series": [
     {
       "slug": "city-light",
       "title": "City Light",
-      "description": "Вечерний город, отражения в витринах и медленный ритм после дождя.",
-      "note": "Шум приглушается, когда смотришь на свет в мокром асфальте.",
+      "description": "Evening streets and wet reflections.",
+      "note": "Quiet urban light after rain.",
       "location": "Saint Petersburg",
       "date": "2025",
       "cover": "images/city-light/thumbs/01.svg",
@@ -20,7 +28,7 @@
           "full": "images/city-light/full/01.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Ночной перекресток в мягком свете"
+          "alt": "Night crosswalk under soft light"
         },
         {
           "title": "Bus Stop Reflection",
@@ -28,7 +36,7 @@
           "full": "images/city-light/full/02.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Отражения огней на стекле остановки"
+          "alt": "City lights reflected in glass"
         },
         {
           "title": "Late Window",
@@ -36,7 +44,7 @@
           "full": "images/city-light/full/03.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Одинокое светлое окно в сумерках"
+          "alt": "Single lit window at dusk"
         },
         {
           "title": "Neon Quiet",
@@ -44,15 +52,15 @@
           "full": "images/city-light/full/04.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Нейтральная неоновая вывеска ночью"
+          "alt": "Muted neon sign at night"
         }
       ]
     },
     {
       "slug": "rainy-travel",
       "title": "Rainy Travel",
-      "description": "Кадры из дорог и небольших городов в дождливую погоду.",
-      "note": "Путешествие без спешки, когда погода задает темп.",
+      "description": "Slow roads and small towns in rain.",
+      "note": "Travel paced by weather.",
       "location": "Europe",
       "date": "2024",
       "cover": "images/rainy-travel/thumbs/01.svg",
@@ -64,7 +72,7 @@
           "full": "images/rainy-travel/full/01.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Платформа под дождем"
+          "alt": "Rail platform in rain"
         },
         {
           "title": "Roadside Motel",
@@ -72,7 +80,7 @@
           "full": "images/rainy-travel/full/02.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Придорожный мотель в пасмурный день"
+          "alt": "Roadside motel in overcast weather"
         },
         {
           "title": "Window Drops",
@@ -80,15 +88,15 @@
           "full": "images/rainy-travel/full/03.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Капли дождя на окне поезда"
+          "alt": "Raindrops on train window"
         }
       ]
     },
     {
       "slug": "quiet-atmosphere",
       "title": "Quiet Atmosphere",
-      "description": "Воздух, туман и приглушенные оттенки без явного сюжета.",
-      "note": "Серия про состояние, а не про место.",
+      "description": "Fog and muted tones without narrative.",
+      "note": "A series about state, not place.",
       "location": "Various",
       "date": "2023-2025",
       "cover": "images/quiet-atmosphere/thumbs/01.svg",
@@ -100,7 +108,7 @@
           "full": "images/quiet-atmosphere/full/01.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Мягкий горизонт в дымке"
+          "alt": "Soft horizon in haze"
         },
         {
           "title": "Fog Wall",
@@ -108,7 +116,7 @@
           "full": "images/quiet-atmosphere/full/02.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Туман и ровная стена света"
+          "alt": "Fog and flat wall of light"
         },
         {
           "title": "Calm Street",
@@ -116,7 +124,7 @@
           "full": "images/quiet-atmosphere/full/03.svg",
           "width": 2200,
           "height": 1400,
-          "alt": "Пустая улица ранним утром"
+          "alt": "Empty street in early morning"
         }
       ]
     }

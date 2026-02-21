@@ -1,101 +1,100 @@
-import { loadGalleryData, getAllTags } from './gallery-api.js';
-import { setupThemeToggle, setupYear } from './theme.js';
+import { loadGalleryData } from './gallery-api.js';
+import { setupHeader } from './header.js';
+import { Lightbox } from './lightbox.js';
 
-setupThemeToggle();
-setupYear();
+setupHeader();
 
-const seriesGrid = document.getElementById('series-grid');
-const emptyState = document.getElementById('series-empty');
-const searchInput = document.getElementById('series-search');
-const tagFilters = document.getElementById('tag-filters');
+const homeGrid = document.getElementById('home-grid');
 
-let state = {
-  allSeries: [],
-  query: '',
-  activeTag: 'all'
-};
+function mapBySlug(seriesList) {
+  const map = new Map();
+  seriesList.forEach((series) => map.set(series.slug, series));
+  return map;
+}
 
-function renderSeries(list) {
-  seriesGrid.innerHTML = '';
+function createLightboxMap(seriesList) {
+  const map = new Map();
+  seriesList.forEach((series) => {
+    map.set(series.slug, new Lightbox(series));
+  });
+  return map;
+}
 
-  if (!list.length) {
-    emptyState.hidden = false;
-    return;
-  }
+function buildTileInner(photo, title) {
+  return `
+    <figure class="portfolio-card__figure">
+      <img
+        src="${photo.thumb}"
+        srcset="${photo.thumb} 900w, ${photo.full} 2200w"
+        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+        alt="${photo.alt || photo.title || ''}"
+        loading="lazy"
+      />
+      <span class="portfolio-card__overlay" aria-hidden="true"></span>
+      <span class="portfolio-card__title">${title || photo.title || ''}</span>
+    </figure>
+  `;
+}
 
-  emptyState.hidden = true;
+function createPhotoTile(series, photoIndex, title, lightboxes) {
+  const photo = (series.photos || [])[photoIndex];
+  if (!photo) return null;
 
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'portfolio-card';
+  button.innerHTML = buildTileInner(photo, title);
+  button.addEventListener('click', () => {
+    const lightbox = lightboxes.get(series.slug);
+    if (lightbox) lightbox.open(photoIndex);
+  });
+
+  return button;
+}
+
+function createSeriesTile(series, title) {
+  const photo = (series.photos || [])[0];
+  if (!photo) return null;
+
+  const link = document.createElement('a');
+  link.className = 'portfolio-card';
+  link.href = `series/${series.slug}.html`;
+  link.innerHTML = buildTileInner(photo, title || series.title);
+  return link;
+}
+
+function renderGrid(data) {
+  const seriesList = data.series || [];
+  const bySlug = mapBySlug(seriesList);
+  const lightboxes = createLightboxMap(seriesList);
+  const items = data.homeGrid || [];
+
+  homeGrid.innerHTML = '';
   const fragment = document.createDocumentFragment();
-  list.forEach((item) => {
-    const card = document.createElement('article');
-    card.className = 'series-card';
 
-    const tags = (item.tags || []).map((tag) => `<span>${tag}</span>`).join('');
-    card.innerHTML = `
-      <a class="series-link" href="series/${item.slug}.html">
-        <div class="series-cover-wrap">
-          <img class="series-cover" src="${item.cover}" alt="${item.title}" loading="lazy" />
-        </div>
-        <div class="series-card-body">
-          <h2>${item.title}</h2>
-          <p>${item.description || ''}</p>
-          <div class="tag-row">${tags}</div>
-        </div>
-      </a>
-    `;
+  items.forEach((item) => {
+    const series = bySlug.get(item.series);
+    if (!series) return;
 
-    fragment.appendChild(card);
+    let tile = null;
+    if (item.type === 'photo') {
+      tile = createPhotoTile(series, Number(item.photo || 0), item.title, lightboxes);
+    } else if (item.type === 'series') {
+      tile = createSeriesTile(series, item.title);
+    }
+
+    if (tile) fragment.appendChild(tile);
   });
 
-  seriesGrid.appendChild(fragment);
-}
-
-function applyFilters() {
-  const q = state.query.trim().toLowerCase();
-  const filtered = state.allSeries.filter((item) => {
-    const title = (item.title || '').toLowerCase();
-    const tags = item.tags || [];
-    const byQuery = !q || title.includes(q);
-    const byTag = state.activeTag === 'all' || tags.includes(state.activeTag);
-    return byQuery && byTag;
-  });
-
-  renderSeries(filtered);
-}
-
-function renderTagFilters(allTags) {
-  const tags = ['all', ...allTags];
-  tags.forEach((tag) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tag-filter';
-    button.textContent = tag;
-    if (tag === state.activeTag) button.classList.add('is-active');
-
-    button.addEventListener('click', () => {
-      state.activeTag = tag;
-      [...tagFilters.children].forEach((node) => node.classList.remove('is-active'));
-      button.classList.add('is-active');
-      applyFilters();
-    });
-
-    tagFilters.appendChild(button);
-  });
+  homeGrid.appendChild(fragment);
 }
 
 async function init() {
   try {
     const data = await loadGalleryData();
-    state.allSeries = data.series || [];
-    renderTagFilters(getAllTags(state.allSeries));
-    renderSeries(state.allSeries);
-
-    searchInput.addEventListener('input', (event) => {
-      state.query = event.target.value;
-      applyFilters();
-    });
+    renderGrid(data);
   } catch (error) {
-    seriesGrid.innerHTML = '<p class="empty-state">Ошибка загрузки галереи.</p>';
+    homeGrid.innerHTML = '<p class="empty-state">Failed to load gallery data.</p>';
     console.error(error);
   }
 }

@@ -4,7 +4,6 @@ export class Lightbox {
     this.photos = series.photos || [];
     this.index = 0;
     this.isOpen = false;
-    this.autoplayId = null;
     this.dimTimer = null;
     this.onClose = options.onClose || (() => {});
     this.onChange = options.onChange || (() => {});
@@ -23,28 +22,22 @@ export class Lightbox {
       <div class="lightbox-backdrop" data-action="close"></div>
       <div class="lightbox-ui">
         <div class="lightbox-topbar dimmable-ui">
-          <p class="lightbox-series">${this.series.title}</p>
           <div class="lightbox-controls">
-            <button type="button" data-action="toggle-play" aria-label="Play slideshow">Play</button>
-            <button type="button" data-action="close" aria-label="Close">Close</button>
+            <button type="button" data-action="close" aria-label="Close">&#10005;</button>
           </div>
         </div>
 
-        <button class="lightbox-nav dimmable-ui" data-action="prev" aria-label="Предыдущее фото">&#8592;</button>
+        <button class="lightbox-nav dimmable-ui" data-action="prev" aria-label="Previous photo">&#8592;</button>
         <figure class="lightbox-figure">
           <img class="lightbox-image" alt="" draggable="false" />
-          <figcaption class="lightbox-caption dimmable-ui"></figcaption>
         </figure>
-        <button class="lightbox-nav dimmable-ui" data-action="next" aria-label="Следующее фото">&#8594;</button>
+        <button class="lightbox-nav dimmable-ui" data-action="next" aria-label="Next photo">&#8594;</button>
       </div>
     `;
 
     document.body.appendChild(this.el);
 
     this.image = this.el.querySelector('.lightbox-image');
-    this.caption = this.el.querySelector('.lightbox-caption');
-    this.playButton = this.el.querySelector('[data-action="toggle-play"]');
-
     this.el.addEventListener('click', (event) => {
       const actionNode = event.target.closest('[data-action]');
       if (!actionNode) return;
@@ -52,7 +45,6 @@ export class Lightbox {
       if (action === 'close') this.close();
       if (action === 'next') this.next();
       if (action === 'prev') this.prev();
-      if (action === 'toggle-play') this.togglePlay();
     });
 
     this.el.addEventListener(
@@ -108,7 +100,6 @@ export class Lightbox {
 
   close() {
     this.isOpen = false;
-    this.stopPlay();
     this.el.hidden = true;
     this.el.classList.remove('is-idle');
     document.body.classList.remove('lightbox-open');
@@ -123,9 +114,6 @@ export class Lightbox {
 
     this.image.src = photo.full;
     this.image.alt = photo.alt || photo.title || this.series.title;
-
-    const label = photo.title ? `${photo.title} · ${this.index + 1}/${this.photos.length}` : `${this.index + 1}/${this.photos.length}`;
-    this.caption.textContent = label;
 
     this.onChange(this.index);
     this.preloadNearby();
@@ -154,23 +142,6 @@ export class Lightbox {
       const img = new Image();
       img.src = photo.full;
     });
-  }
-
-  togglePlay() {
-    if (this.autoplayId) {
-      this.stopPlay();
-      return;
-    }
-    this.playButton.textContent = 'Pause';
-    this.autoplayId = window.setInterval(() => this.next(), 6000);
-  }
-
-  stopPlay() {
-    if (this.autoplayId) {
-      window.clearInterval(this.autoplayId);
-      this.autoplayId = null;
-    }
-    if (this.playButton) this.playButton.textContent = 'Play';
   }
 
   wakeUi() {

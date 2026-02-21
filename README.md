@@ -1,14 +1,15 @@
 # Elecfire Photo Gallery
 
-Статический минималистичный сайт-портфолио для GitHub Pages: Home, страницы серий и About. Без сборки, без бэкенда, без аналитики.
+A static, minimalist photography portfolio for GitHub Pages. No build tools, no backend, no trackers.
 
-## Структура репозитория
+## Structure
 
 ```text
 /
 ├── index.html
 ├── about.html
 ├── README.md
+├── .nojekyll
 ├── data/
 │   └── gallery.json
 ├── assets/
@@ -37,78 +38,74 @@
         └── full/
 ```
 
-## Как запустить локально
+## Local Preview
 
-1. Откройте терминал в корне репозитория.
-2. Запустите локальный сервер:
+1. Open terminal in repository root.
+2. Run:
 
 ```bash
 python -m http.server 8000
 ```
 
-3. Откройте в браузере: `http://localhost:8000`.
+3. Open [http://localhost:8000](http://localhost:8000).
 
-Важно: открывайте через сервер, а не `file://`, чтобы `data/gallery.json` загружался корректно.
+Use a local server (not `file://`) so `data/gallery.json` loads correctly.
 
-## Как добавить новую серию
+## Add a New Series
 
-1. Создайте папки для изображений:
+1. Create image folders:
 
 ```bash
 mkdir -p images/<new-slug>/thumbs images/<new-slug>/full
 ```
 
-2. Добавьте фото в обе папки:
-- `thumbs/` — облегченные превью.
-- `full/` — полноразмерные кадры для lightbox.
+2. Add images:
+- `thumbs/` for lightweight previews.
+- `full/` for fullscreen viewing.
 
-3. Добавьте новую серию в `data/gallery.json` в массив `series`:
-- `slug`, `title`, `description`, `note`, `location`, `date`, `tags`.
-- `cover`.
-- массив `photos` (`thumb`, `full`, `alt`, `title`, `width`, `height`).
+3. Add a new object to `series` in `data/gallery.json`.
 
-4. Создайте страницу серии `series/<new-slug>.html`:
-- Скопируйте любую существующую страницу из `series/`.
-- Измените у `<body>` атрибут `data-series-slug="<new-slug>"`.
-- Обновите `<title>`.
+4. Add a new page: `series/<new-slug>.html`.
+- Copy an existing file from `series/`.
+- Change `data-series-slug` in `<body>`.
+- Update `<title>`.
 
-После этого серия появится на Home автоматически (из `gallery.json`).
+5. Optionally add entries to `homeGrid` in `data/gallery.json`:
+- `{ "type": "photo", "series": "<slug>", "photo": 0, "title": "..." }` opens fullscreen directly.
+- `{ "type": "series", "series": "<slug>", "title": "..." }` opens the series page.
 
-## Как добавить новые фото в существующую серию
+## Add New Photos to Existing Series
 
-1. Положите новые файлы в:
+1. Add files to:
 - `images/<slug>/thumbs/`
 - `images/<slug>/full/`
 
-2. Добавьте объект фото в `photos` нужной серии в `data/gallery.json`.
+2. Add photo objects to that series in `data/gallery.json`.
 
-Ничего больше править не нужно: сетка и lightbox строятся из JSON.
+The grid and lightbox are generated from this file automatically.
 
-## GitHub Pages
+## GitHub Pages Setup
 
-1. Залейте репозиторий в GitHub.
-2. В репозитории откройте `Settings` → `Pages`.
-3. В `Build and deployment` выберите:
+1. Push repository to GitHub.
+2. Open `Settings` -> `Pages`.
+3. In `Build and deployment`:
 - `Source`: `Deploy from a branch`
-- `Branch`: `main` (или ваш default branch), папка `/ (root)`
-4. Сохраните.
-5. Подождите публикацию и откройте выданный URL.
+- `Branch`: `main` (or your default branch), folder `/ (root)`
+4. Save and wait for deployment.
 
-## Что реализовано
+## Features
 
-- Home: hero + список серий + поиск + фильтр по тегам.
-- About: короткое описание проекта.
-- Series pages: адаптивная сетка превью + lightbox fullscreen.
-- Lightbox:
-  - клавиши `←` `→` `Esc`
-  - свайп на мобильном
-  - `Play/Pause` с интервалом 6 секунд
-  - `Dim UI`: скрытие элементов управления через 2 секунды бездействия
-  - deep-link `#photo=N` (например `series/city-light.html#photo=3`)
-  - preload следующего/предыдущего кадра
-- Темы: dark/light toggle с сохранением в `localStorage`.
-- Превью: `loading="lazy"`.
+- Light theme by default with manual light/dark toggle (saved in `localStorage`).
+- Clean photo grid layout.
+- Mixed home interactions: some tiles open fullscreen, some open project pages.
+- Fullscreen lightbox with:
+  - Arrow keys and `Esc`
+  - Swipe on mobile
+  - UI dim after 2s inactivity
+  - Deep link support: `#photo=N`
+  - Neighbor image preload
+- Lazy-loaded previews.
 
-## Приватность
+## Privacy
 
-В проекте нет аналитики, трекеров, социальных кнопок и внешнего бэкенда.
+No analytics, trackers, or social widgets.

@@ -1,4 +1,3 @@
-import { setupThemeToggle, setupYear } from './theme.js';
+import { setupHeader } from './header.js';
 
-setupThemeToggle();
-setupYear();
+setupHeader();
