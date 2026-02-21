@@ -26,6 +26,9 @@ export class Lightbox {
     this.pointerStartX = 0;
     this.pointerStartY = 0;
     this.isPointerDown = false;
+    this.isPinching = false;
+    this.pinchStartDistance = 0;
+    this.pinchStartZoom = 1;
 
     this.build();
   }
@@ -85,8 +88,8 @@ export class Lightbox {
 
     this.el.addEventListener('mousemove', () => this.wakeUi());
     this.el.addEventListener('touchstart', (event) => this.onTouchStart(event), { passive: true });
-    this.el.addEventListener('touchmove', (event) => this.onTouchMove(event), { passive: true });
-    this.el.addEventListener('touchend', () => this.onTouchEnd());
+    this.el.addEventListener('touchmove', (event) => this.onTouchMove(event), { passive: false });
+    this.el.addEventListener('touchend', (event) => this.onTouchEnd(event));
 
     this.keyHandler = (event) => {
       if (!this.isOpen) return;
@@ -101,6 +104,16 @@ export class Lightbox {
   }
 
   onTouchStart(event) {
+    if (event.touches.length >= 2) {
+      this.isPinching = true;
+      this.pinchStartDistance = this.getTouchDistance(event.touches[0], event.touches[1]);
+      this.pinchStartZoom = this.zoom;
+      this.touchDeltaX = 0;
+      this.touchDeltaY = 0;
+      this.wakeUi();
+      return;
+    }
+
     this.touchStartX = event.touches[0].clientX;
     this.touchStartY = event.touches[0].clientY;
     this._lastTouchY = this.touchStartY;
@@ -110,6 +123,25 @@ export class Lightbox {
   }
 
   onTouchMove(event) {
+    if (event.touches.length >= 2) {
+      this.isPinching = true;
+      event.preventDefault();
+
+      const distance = this.getTouchDistance(event.touches[0], event.touches[1]);
+      if (!this.pinchStartDistance) {
+        this.pinchStartDistance = distance;
+        this.pinchStartZoom = this.zoom;
+      }
+
+      const center = this.getTouchCenter(event.touches[0], event.touches[1]);
+      const targetZoom = this.pinchStartZoom * (distance / this.pinchStartDistance);
+      this.setZoomAtPoint(targetZoom, center.x, center.y);
+      this.wakeUi();
+      return;
+    }
+
+    if (this.isPinching) return;
+
     const currentX = event.touches[0].clientX;
     const currentY = event.touches[0].clientY;
     this._lastTouchY = currentY;
@@ -117,7 +149,22 @@ export class Lightbox {
     this.touchDeltaY = currentY - this.touchStartY;
   }
 
-  onTouchEnd() {
+  onTouchEnd(event) {
+    if (event.touches && event.touches.length >= 2) {
+      this.pinchStartDistance = this.getTouchDistance(event.touches[0], event.touches[1]);
+      this.pinchStartZoom = this.zoom;
+      return;
+    }
+
+    if (this.isPinching) {
+      this.isPinching = false;
+      this.pinchStartDistance = 0;
+      this.pinchStartZoom = this.zoom;
+      this.touchDeltaX = 0;
+      this.touchDeltaY = 0;
+      return;
+    }
+
     if (this.zoom > 1) {
       this.touchDeltaX = 0;
       this.touchDeltaY = 0;
@@ -330,6 +377,19 @@ export class Lightbox {
     const rect = this.figure.getBoundingClientRect();
     const maxPan = Math.max(0, ((zoom - 1) * Math.min(rect.width, rect.height)) / 2);
     return Math.max(-maxPan, Math.min(maxPan, value));
+  }
+
+  getTouchDistance(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.hypot(dx, dy);
+  }
+
+  getTouchCenter(t1, t2) {
+    return {
+      x: (t1.clientX + t2.clientX) / 2,
+      y: (t1.clientY + t2.clientY) / 2
+    };
   }
 
   resetZoom() {
