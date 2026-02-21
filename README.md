@@ -1,111 +1,104 @@
 # Elecfire Photo Gallery
 
-A static, minimalist photography portfolio for GitHub Pages. No build tools, no backend, no trackers.
+Static portfolio for GitHub Pages (no backend, no build step).
 
-## Structure
+## Important
+
+Because GitHub Pages is static, the browser cannot list directory contents by itself.
+
+So this repo uses a tiny local generator:
+- you only upload files into folders
+- then run one command
+- `data/gallery.json` is regenerated automatically
+
+No manual per-photo JSON editing needed.
+
+## Current collections
+
+- `February 2026`
+- `The Lakes`
+- `Favorites` (single favorite images)
+
+## Project structure
 
 ```text
 /
 ├── index.html
 ├── about.html
-├── README.md
 ├── .nojekyll
 ├── data/
 │   └── gallery.json
+├── scripts/
+│   └── generate-gallery.mjs
 ├── assets/
 │   ├── css/
 │   │   └── styles.css
 │   └── js/
 │       ├── about.js
 │       ├── gallery-api.js
+│       ├── header.js
 │       ├── home.js
 │       ├── lightbox.js
-│       ├── series.js
-│       └── theme.js
+│       └── series.js
 ├── series/
-│   ├── city-light.html
-│   ├── rainy-travel.html
-│   └── quiet-atmosphere.html
+│   ├── february-2026.html
+│   ├── the-lakes.html
+│   └── favorites.html
 └── images/
-    ├── city-light/
-    │   ├── thumbs/
+    ├── february-2026/
     │   └── full/
-    ├── rainy-travel/
-    │   ├── thumbs/
+    ├── the-lakes/
     │   └── full/
-    └── quiet-atmosphere/
-        ├── thumbs/
+    └── favorites/
         └── full/
 ```
 
-## Local Preview
+## Add photos (no thumbnails)
 
-1. Open terminal in repository root.
-2. Run:
+1. Put images into:
+- `images/february-2026/full/`
+- `images/the-lakes/full/`
+- `images/favorites/full/`
+
+2. Regenerate data:
 
 ```bash
+node scripts/generate-gallery.mjs
+```
+
+That command scans all `images/<series>/full` folders and updates `data/gallery.json`.
+
+## Add a new collection
+
+1. Create folder:
+
+```bash
+mkdir -p images/<new-slug>/full
+```
+
+2. Add page file:
+- copy any file from `series/*.html`
+- rename to `series/<new-slug>.html`
+- set `<body data-series-slug="<new-slug>">`
+
+3. Run:
+
+```bash
+node scripts/generate-gallery.mjs
+```
+
+## Local preview
+
+```bash
+cd /Users/timofey/prjs/elecfire
 python -m http.server 8000
 ```
 
-3. Open [http://localhost:8000](http://localhost:8000).
+Open: [http://localhost:8000](http://localhost:8000)
 
-Use a local server (not `file://`) so `data/gallery.json` loads correctly.
+## GitHub Pages
 
-## Add a New Series
-
-1. Create image folders:
-
-```bash
-mkdir -p images/<new-slug>/thumbs images/<new-slug>/full
-```
-
-2. Add images:
-- `thumbs/` for lightweight previews.
-- `full/` for fullscreen viewing.
-
-3. Add a new object to `series` in `data/gallery.json`.
-
-4. Add a new page: `series/<new-slug>.html`.
-- Copy an existing file from `series/`.
-- Change `data-series-slug` in `<body>`.
-- Update `<title>`.
-
-5. Optionally add entries to `homeGrid` in `data/gallery.json`:
-- `{ "type": "photo", "series": "<slug>", "photo": 0, "title": "..." }` opens fullscreen directly.
-- `{ "type": "series", "series": "<slug>", "title": "..." }` opens the series page.
-
-## Add New Photos to Existing Series
-
-1. Add files to:
-- `images/<slug>/thumbs/`
-- `images/<slug>/full/`
-
-2. Add photo objects to that series in `data/gallery.json`.
-
-The grid and lightbox are generated from this file automatically.
-
-## GitHub Pages Setup
-
-1. Push repository to GitHub.
+1. Push repo to GitHub.
 2. Open `Settings` -> `Pages`.
-3. In `Build and deployment`:
-- `Source`: `Deploy from a branch`
-- `Branch`: `main` (or your default branch), folder `/ (root)`
-4. Save and wait for deployment.
-
-## Features
-
-- Light theme by default with manual light/dark toggle (saved in `localStorage`).
-- Clean photo grid layout.
-- Mixed home interactions: some tiles open fullscreen, some open project pages.
-- Fullscreen lightbox with:
-  - Arrow keys and `Esc`
-  - Swipe on mobile
-  - UI dim after 2s inactivity
-  - Deep link support: `#photo=N`
-  - Neighbor image preload
-- Lazy-loaded previews.
-
-## Privacy
-
-No analytics, trackers, or social widgets.
+3. Choose `Deploy from a branch`.
+4. Select your branch and `/ (root)`.

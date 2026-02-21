@@ -297,6 +297,21 @@ button {
   width: 100%;
 }
 
+.portfolio-card__figure--empty {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  border: 1px solid #000;
+  background: transparent;
+}
+
+.portfolio-card__empty-label {
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .portfolio-card__overlay {
   position: absolute;
   inset: 0;

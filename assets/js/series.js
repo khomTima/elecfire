@@ -39,8 +39,7 @@ function renderSeries(series) {
     ...series,
     photos: (series.photos || []).map((photo) => ({
       ...photo,
-      thumb: resolveSeriesPath(photo.thumb),
-      full: resolveSeriesPath(photo.full)
+      full: resolveSeriesPath(photo.full || photo.src)
     }))
   };
 
@@ -48,6 +47,12 @@ function renderSeries(series) {
     onChange: (index) => setPhotoHash(index),
     onClose: () => clearPhotoHash()
   });
+
+  if (!seriesWithResolvedPaths.photos.length) {
+    missingNode.hidden = false;
+    missingNode.textContent = `No photos yet. Upload files to images/${series.slug}/full.`;
+    return;
+  }
 
   const fragment = document.createDocumentFragment();
   seriesWithResolvedPaths.photos.forEach((photo, index) => {
@@ -57,9 +62,7 @@ function renderSeries(series) {
     button.innerHTML = `
       <figure class="portfolio-card__figure">
         <img
-          src="${photo.thumb}"
-          srcset="${photo.thumb} 900w, ${photo.full} 2200w"
-          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          src="${photo.full}"
           alt="${photo.alt || photo.title || ''}"
           loading="lazy"
         />

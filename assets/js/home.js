@@ -21,17 +21,24 @@ function createLightboxMap(seriesList) {
 }
 
 function buildTileInner(photo, title) {
+  const src = photo.full || photo.src || '';
   return `
     <figure class="portfolio-card__figure">
       <img
-        src="${photo.thumb}"
-        srcset="${photo.thumb} 900w, ${photo.full} 2200w"
-        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+        src="${src}"
         alt="${photo.alt || photo.title || ''}"
         loading="lazy"
       />
       <span class="portfolio-card__overlay" aria-hidden="true"></span>
       <span class="portfolio-card__title">${title || photo.title || ''}</span>
+    </figure>
+  `;
+}
+
+function buildEmptyTileInner(title) {
+  return `
+    <figure class="portfolio-card__figure portfolio-card__figure--empty">
+      <span class="portfolio-card__empty-label">${title || ''}</span>
     </figure>
   `;
 }
@@ -54,12 +61,13 @@ function createPhotoTile(series, photoIndex, title, lightboxes) {
 
 function createSeriesTile(series, title) {
   const photo = (series.photos || [])[0];
-  if (!photo) return null;
 
   const link = document.createElement('a');
   link.className = 'portfolio-card';
   link.href = `series/${series.slug}.html`;
-  link.innerHTML = buildTileInner(photo, title || series.title);
+  link.innerHTML = photo
+    ? buildTileInner(photo, title || series.title)
+    : buildEmptyTileInner(title || series.title);
   return link;
 }
 

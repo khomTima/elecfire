@@ -4,129 +4,58 @@
     "description": "Minimal photography portfolio"
   },
   "homeGrid": [
-    { "type": "photo", "series": "city-light", "photo": 0, "title": "Crosswalk Glow" },
-    { "type": "series", "series": "city-light", "title": "City Light" },
-    { "type": "photo", "series": "rainy-travel", "photo": 1, "title": "Roadside Motel" },
-    { "type": "series", "series": "rainy-travel", "title": "Rainy Travel" },
-    { "type": "photo", "series": "quiet-atmosphere", "photo": 2, "title": "Calm Street" },
-    { "type": "series", "series": "quiet-atmosphere", "title": "Quiet Atmosphere" }
+    {
+      "type": "series",
+      "series": "february-2026",
+      "title": "February 2026"
+    },
+    {
+      "type": "series",
+      "series": "the-lakes",
+      "title": "The Lakes"
+    },
+    {
+      "type": "series",
+      "series": "favorites",
+      "title": "Favorites"
+    }
   ],
   "series": [
     {
-      "slug": "city-light",
-      "title": "City Light",
-      "description": "Evening streets and wet reflections.",
-      "note": "Quiet urban light after rain.",
-      "location": "Saint Petersburg",
-      "date": "2025",
-      "cover": "images/city-light/thumbs/01.svg",
-      "tags": ["city", "light", "night"],
+      "slug": "february-2026",
+      "title": "February 2026",
       "photos": [
         {
-          "title": "Crosswalk Glow",
-          "thumb": "images/city-light/thumbs/01.svg",
-          "full": "images/city-light/full/01.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Night crosswalk under soft light"
+          "title": "LI050233",
+          "full": "images/february-2026/full/LI050233.jpg",
+          "alt": "LI050233"
         },
         {
-          "title": "Bus Stop Reflection",
-          "thumb": "images/city-light/thumbs/02.svg",
-          "full": "images/city-light/full/02.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "City lights reflected in glass"
+          "title": "LI050692",
+          "full": "images/february-2026/full/LI050692.jpg",
+          "alt": "LI050692"
         },
         {
-          "title": "Late Window",
-          "thumb": "images/city-light/thumbs/03.svg",
-          "full": "images/city-light/full/03.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Single lit window at dusk"
+          "title": "LI050729 3",
+          "full": "images/february-2026/full/LI050729-3.jpg",
+          "alt": "LI050729 3"
         },
         {
-          "title": "Neon Quiet",
-          "thumb": "images/city-light/thumbs/04.svg",
-          "full": "images/city-light/full/04.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Muted neon sign at night"
+          "title": "LI050874",
+          "full": "images/february-2026/full/LI050874.jpg",
+          "alt": "LI050874"
         }
       ]
     },
     {
-      "slug": "rainy-travel",
-      "title": "Rainy Travel",
-      "description": "Slow roads and small towns in rain.",
-      "note": "Travel paced by weather.",
-      "location": "Europe",
-      "date": "2024",
-      "cover": "images/rainy-travel/thumbs/01.svg",
-      "tags": ["travel", "rain", "city"],
-      "photos": [
-        {
-          "title": "Station Rain",
-          "thumb": "images/rainy-travel/thumbs/01.svg",
-          "full": "images/rainy-travel/full/01.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Rail platform in rain"
-        },
-        {
-          "title": "Roadside Motel",
-          "thumb": "images/rainy-travel/thumbs/02.svg",
-          "full": "images/rainy-travel/full/02.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Roadside motel in overcast weather"
-        },
-        {
-          "title": "Window Drops",
-          "thumb": "images/rainy-travel/thumbs/03.svg",
-          "full": "images/rainy-travel/full/03.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Raindrops on train window"
-        }
-      ]
+      "slug": "the-lakes",
+      "title": "The Lakes",
+      "photos": []
     },
     {
-      "slug": "quiet-atmosphere",
-      "title": "Quiet Atmosphere",
-      "description": "Fog and muted tones without narrative.",
-      "note": "A series about state, not place.",
-      "location": "Various",
-      "date": "2023-2025",
-      "cover": "images/quiet-atmosphere/thumbs/01.svg",
-      "tags": ["atmosphere", "light", "night"],
-      "photos": [
-        {
-          "title": "Soft Horizon",
-          "thumb": "images/quiet-atmosphere/thumbs/01.svg",
-          "full": "images/quiet-atmosphere/full/01.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Soft horizon in haze"
-        },
-        {
-          "title": "Fog Wall",
-          "thumb": "images/quiet-atmosphere/thumbs/02.svg",
-          "full": "images/quiet-atmosphere/full/02.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Fog and flat wall of light"
-        },
-        {
-          "title": "Calm Street",
-          "thumb": "images/quiet-atmosphere/thumbs/03.svg",
-          "full": "images/quiet-atmosphere/full/03.svg",
-          "width": 2200,
-          "height": 1400,
-          "alt": "Empty street in early morning"
-        }
-      ]
+      "slug": "favorites",
+      "title": "Favorites",
+      "photos": []
     }
   ]
 }
