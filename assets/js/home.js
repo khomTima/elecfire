@@ -69,7 +69,7 @@ function createSeriesTile(series, title) {
 
   const link = document.createElement('a');
   link.className = 'portfolio-card';
-  link.href = `series/${series.slug}.html`;
+  link.href = `/series/${series.slug}.html`;
   link.innerHTML = photo
     ? buildTileInner(photo, title || series.title)
     : buildEmptyTileInner(title || series.title);

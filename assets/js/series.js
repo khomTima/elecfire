@@ -8,12 +8,11 @@ const gridNode = document.getElementById('thumb-grid');
 const missingNode = document.getElementById('series-missing');
 
 const seriesSlug = document.body.dataset.seriesSlug;
-const SERIES_BASE_PREFIX = '../';
 
 function resolveSeriesPath(path) {
   if (!path) return '';
   if (/^(https?:)?\/\//.test(path)) return path;
-  return `${SERIES_BASE_PREFIX}${path.replace(/^\.?\//, '')}`;
+  return `/${path.replace(/^\.?\//, '')}`;
 }
 
 function parsePhotoHash() {
