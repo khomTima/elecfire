@@ -15,8 +15,29 @@ const TITLE_OVERRIDES = {
   favorites: 'Favorites'
 };
 
-const SERIES_ORDER = ['february-2026', 'the-lakes', 'favorites'];
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif']);
+const MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december'
+];
+const SEASON_MONTHS = {
+  winter: 0,
+  spring: 2,
+  summer: 5,
+  autumn: 8,
+  fall: 8
+};
+const FORCE_LAST_SLUGS = new Set(['finds']);
 
 function humanizeSlug(slug) {
   return slug
@@ -91,11 +112,47 @@ function toAssetUrl(relativePath) {
   return `${ASSET_BASE_URL}/${normalized}`;
 }
 
+function parseSortTimestamp(label, slug) {
+  const normalized = `${label} ${slug}`.toLowerCase().replace(/[|_]+/g, ' ').replace(/-/g, ' ');
+
+  const monthMatch = normalized.match(
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b\s+(20\d{2})\b/
+  );
+  if (monthMatch) {
+    const month = MONTHS.indexOf(monthMatch[1]);
+    const year = Number(monthMatch[2]);
+    if (month >= 0 && Number.isInteger(year)) return Date.UTC(year, month, 1);
+  }
+
+  const seasonMatch = normalized.match(/\b(winter|spring|summer|autumn|fall)\b\s+(20\d{2})\b/);
+  if (seasonMatch) {
+    const month = SEASON_MONTHS[seasonMatch[1]];
+    const year = Number(seasonMatch[2]);
+    if (Number.isInteger(month) && Number.isInteger(year)) return Date.UTC(year, month, 1);
+  }
+
+  const endOfMatch = normalized.match(/\bend\s+of\s+(20\d{2})\b/);
+  if (endOfMatch) {
+    return Date.UTC(Number(endOfMatch[1]), 11, 1);
+  }
+
+  const years = [...normalized.matchAll(/\b(20\d{2})\b/g)];
+  if (years.length > 0) {
+    return Date.UTC(Number(years[years.length - 1][1]), 0, 1);
+  }
+
+  return null;
+}
+
 async function buildSeries(slug) {
   const fullDir = path.join(IMAGES_DIR, slug, 'full');
   const images = await getImages(fullDir);
   const titlesMap = await loadTitlesMap(slug);
   const cover = pickCoverPath(slug, titlesMap._cover, images);
+  const customSeriesTitle =
+    typeof titlesMap._title === 'string' && titlesMap._title.trim() ? titlesMap._title.trim() : '';
+  const sortPreference =
+    typeof titlesMap._sort === 'string' && titlesMap._sort.trim() ? titlesMap._sort.trim().toLowerCase() : '';
 
   const photos = images.map((name) => {
     const filePath = toAssetUrl(`images/${slug}/full/${name}`);
@@ -116,7 +173,8 @@ async function buildSeries(slug) {
 
   return {
     slug,
-    title: TITLE_OVERRIDES[slug] || humanizeSlug(slug),
+    title: customSeriesTitle || TITLE_OVERRIDES[slug] || humanizeSlug(slug),
+    forceLast: FORCE_LAST_SLUGS.has(slug) || sortPreference === 'last',
     cover,
     photos
   };
@@ -124,12 +182,42 @@ async function buildSeries(slug) {
 
 async function main() {
   const dirs = await getDirectories(IMAGES_DIR);
-  const ordered = [
-    ...SERIES_ORDER.filter((slug) => dirs.includes(slug)),
-    ...dirs.filter((slug) => !SERIES_ORDER.includes(slug)).sort((a, b) => a.localeCompare(b))
-  ];
+  const builtSeries = await Promise.all(dirs.map((slug) => buildSeries(slug)));
+  const withSortMeta = await Promise.all(
+    builtSeries.map(async (item) => {
+      const parsedDate = parseSortTimestamp(item.title, item.slug);
+      if (parsedDate !== null) return { ...item, sortDate: parsedDate };
 
-  const series = await Promise.all(ordered.map((slug) => buildSeries(slug)));
+      const fullDir = path.join(IMAGES_DIR, item.slug, 'full');
+      const images = await getImages(fullDir);
+      let latest = 0;
+      for (const name of images) {
+        try {
+          const stats = await fs.stat(path.join(fullDir, name));
+          if (stats.mtimeMs > latest) latest = stats.mtimeMs;
+        } catch {
+          // Skip unreadable files.
+        }
+      }
+
+      return { ...item, sortDate: latest };
+    })
+  );
+
+  const series = withSortMeta
+    .sort(
+      (a, b) => {
+        if (a.forceLast !== b.forceLast) return a.forceLast ? 1 : -1;
+        return (
+          b.sortDate - a.sortDate ||
+          a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' })
+        );
+      }
+    )
+    .filter(
+    (item) => Array.isArray(item.photos) && item.photos.length > 0
+    )
+    .map(({ sortDate, forceLast, ...item }) => item);
 
   const homeGrid = series.map((item) => ({
     type: 'series',
